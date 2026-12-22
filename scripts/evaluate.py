@@ -34,8 +34,16 @@ def predict_keras(model_dir: Path, ds) -> np.ndarray:
 
 
 def predict_tflite(path: Path, ds) -> tuple[np.ndarray, float]:
-    interp = tf.lite.Interpreter(model_path=str(path))
-    interp.allocate_tensors()
+    try:
+        interp = tf.lite.Interpreter(model_path=str(path))
+        interp.allocate_tensors()
+    except RuntimeError:
+        # some TF builds fail to set up the XNNPACK delegate for int8 models; plain kernels still work
+        interp = tf.lite.Interpreter(
+            model_path=str(path),
+            experimental_op_resolver_type=tf.lite.experimental.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES,
+        )
+        interp.allocate_tensors()
     inp = interp.get_input_details()[0]
     out = interp.get_output_details()[0]
     probs, times = [], []
