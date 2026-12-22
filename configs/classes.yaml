@@ -1,0 +1,72 @@
+# Classes the app recognises, one item at a time.
+# `id` is the folder name used for images; `name` and `urdu` are shown in the app.
+classes:
+  - id: pet_bottle
+    name: PET bottle
+    urdu: پلاسٹک کی بوتل
+    examples: water, Pepsi and juice bottles
+  - id: plastic_bag
+    name: Shopper (plastic bag)
+    urdu: شاپر
+    examples: grocery shoppers, wrappers made of soft film
+  - id: hard_plastic
+    name: Hard plastic
+    urdu: سخت پلاسٹک
+    examples: buckets, containers, broken plastic chairs, bottle caps
+  - id: cardboard
+    name: Cardboard (gatta)
+    urdu: گتہ
+    examples: shipping boxes, cereal and shoe boxes
+  - id: paper
+    name: Paper (raddi)
+    urdu: ردی
+    examples: newspaper, notebooks, office paper
+  - id: aluminium_can
+    name: Aluminium can
+    urdu: ٹین کا ڈبہ
+    examples: Pepsi, Coke and energy drink cans
+  - id: glass_bottle
+    name: Glass bottle
+    urdu: شیشے کی بوتل
+    examples: ketchup, jam and glass drink bottles
+  - id: metal_scrap
+    name: Metal scrap (loha / tin)
+    urdu: لوہا
+    examples: tin containers, nails, iron pieces, ghee tins
+  - id: other
+    name: Other (no resale value)
+    urdu: دیگر
+    examples: food waste, tissue, diapers, mixed rubbish
+
+# Pretraining on public datasets uses broader material classes.
+# Map each public dataset's folder names to one of these materials.
+# Folders that are not listed are skipped.
+pretrain_classes: [cardboard, glass, metal, paper, plastic, other]
+
+public_mapping:
+  # Garbage Dataset (Kaggle: sumn2u/garbage-classification-v2)
+  garbage_dataset:
+    cardboard: cardboard
+    glass: glass
+    metal: metal
+    paper: paper
+    plastic: plastic
+    trash: other
+    biological: other
+  # TrashNet
+  trashnet:
+    cardboard: cardboard
+    glass: glass
+    metal: metal
+    paper: paper
+    plastic: plastic
+    trash: other
+  # RealWaste (UCI)
+  realwaste:
+    Cardboard: cardboard
+    Glass: glass
+    Metal: metal
+    Paper: paper
+    Plastic: plastic
+    Food Organics: other
+    Miscellaneous Trash: other
