@@ -1,7 +1,9 @@
 """Build train / val / test folders from raw images.
 
-Two modes:
+Three modes:
 
+  bottles   First demo: bottles and cans from the Drinking Waste dataset
+            (configs/classes.yaml -> bottle_demo). Raw layout: data/raw/public/drinking_waste/<folder>/*.jpg
   pretrain  Public datasets mapped to broad materials (configs/classes.yaml -> public_mapping).
             Raw layout: data/raw/public/<dataset_name>/<folder>/*.jpg
   finetune  Your own photos, one folder per class id.
@@ -11,6 +13,7 @@ Images are checked, converted to RGB JPEG, resized so the longer side is at most
 de-duplicated by content hash and split per class with a fixed seed.
 
 Examples:
+  python scripts/prepare_data.py --mode bottles
   python scripts/prepare_data.py --mode pretrain
   python scripts/prepare_data.py --mode finetune
 """
@@ -41,7 +44,35 @@ def collect_pretrain(raw: Path, config: dict) -> dict[str, list[Path]]:
         for folder, target in mapping.items():
             if target not in targets:
                 raise ValueError(f"{dataset}/{folder} maps to unknown class {target!r}")
-            files = list_images(ds_dir / folder)
+            src = find_folder(ds_dir, folder)
+            files = list_images(src) if src else []
+            by_class[target].extend(files)
+            print(f"  {dataset}/{folder} -> {target}: {len(files)} images")
+    return by_class
+
+
+def find_folder(parent: Path, name: str) -> Path | None:
+    """Return the subfolder called `name`, ignoring case (downloads spell folders differently)."""
+    if not parent.is_dir():
+        return None
+    for p in parent.iterdir():
+        if p.is_dir() and p.name.lower() == name.lower():
+            return p
+    return None
+
+
+def collect_bottles(raw: Path, config: dict) -> dict[str, list[Path]]:
+    demo = config["bottle_demo"]
+    by_class: dict[str, list[Path]] = {c["id"]: [] for c in demo["classes"]}
+    for dataset, mapping in demo["mapping"].items():
+        ds_dir = raw / "public" / dataset
+        if not ds_dir.is_dir():
+            raise FileNotFoundError(f"{ds_dir} not found; see data/README.md")
+        for folder, target in mapping.items():
+            if target not in by_class:
+                raise ValueError(f"{dataset}/{folder} maps to unknown class {target!r}")
+            src = find_folder(ds_dir, folder)
+            files = list_images(src) if src else []
             by_class[target].extend(files)
             print(f"  {dataset}/{folder} -> {target}: {len(files)} images")
     return by_class
@@ -86,7 +117,7 @@ def split(items: list, val: float, test: float, rng: random.Random) -> dict[str,
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mode", choices=["pretrain", "finetune"], required=True)
+    ap.add_argument("--mode", choices=["bottles", "pretrain", "finetune"], required=True)
     ap.add_argument("--raw", type=Path, default=ROOT / "data" / "raw")
     ap.add_argument("--out", type=Path, default=None, help="default: data/processed/<mode>")
     ap.add_argument("--val", type=float, default=0.15)
@@ -98,7 +129,8 @@ def main() -> None:
     config = load_config()
     out = args.out or ROOT / "data" / "processed" / args.mode
     print(f"Collecting images ({args.mode}) from {args.raw}")
-    by_class = collect_pretrain(args.raw, config) if args.mode == "pretrain" else collect_finetune(args.raw, config)
+    collect = {"bottles": collect_bottles, "pretrain": collect_pretrain, "finetune": collect_finetune}[args.mode]
+    by_class = collect(args.raw, config)
 
     if out.exists():
         shutil.rmtree(out)

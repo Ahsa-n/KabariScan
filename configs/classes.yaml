@@ -38,6 +38,30 @@ classes:
     urdu: دیگر
     examples: food waste, tissue, diapers, mixed rubbish
 
+# First demo: bottles and cans only, trained on the Drinking Waste dataset
+# (Kaggle: arkadiyhacks/drinking-waste-classification, CC0). Folder names are matched
+# without regard to case; list every spelling a download might use.
+bottle_demo:
+  classes:
+    - id: pet_bottle
+      name: PET bottle (water / soft drink)
+      urdu: پلاسٹک کی بوتل
+    - id: glass_bottle
+      name: Glass bottle
+      urdu: شیشے کی بوتل
+    - id: aluminium_can
+      name: Aluminium can
+      urdu: ٹین کا ڈبہ
+    - id: hdpe_bottle
+      name: HDPE bottle (milk / hard plastic)
+      urdu: سخت پلاسٹک کی بوتل
+  mapping:
+    drinking_waste:
+      PET: pet_bottle
+      Glass: glass_bottle
+      AluCan: aluminium_can
+      HDPEM: hdpe_bottle
+
 # Pretraining on public datasets uses broader material classes.
 # Map each public dataset's folder names to one of these materials.
 # Folders that are not listed are skipped.

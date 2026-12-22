@@ -3,6 +3,7 @@
 Images are not committed to Git (see `.gitignore`). Put them here:
 
 ```
+data/raw/public/drinking_waste/<class folders>    Drinking Waste (Kaggle: arkadiyhacks/drinking-waste-classification), bottle demo
 data/raw/public/garbage_dataset/<class folders>   Garbage Dataset (Kaggle: sumn2u/garbage-classification-v2)
 data/raw/public/trashnet/<class folders>          TrashNet
 data/raw/public/realwaste/<class folders>         RealWaste (UCI)

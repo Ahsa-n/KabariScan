@@ -4,7 +4,27 @@ Point your phone camera at a piece of trash and KabariScan tells you what it is 
 
 Most waste-sorting apps follow Western recycling rules ("blue bin or black bin"). In Pakistan, recyclables are sold: kabaris and scrap mandis buy PET bottles, cardboard, raddi, cans and metal by the kilo. KabariScan is built around that, with classes that match what kabaris buy and a rate table that can be updated as prices change.
 
-**Status:** version 1 in progress. The training pipeline is ready. The dataset and Android app come next.
+**Status:** version 1 in progress. The training pipeline is ready. The first working demo focuses on bottles and cans; the full 9-class dataset and the Android app come next.
+
+## First demo: bottles and cans
+
+Before collecting Pakistani photos, a first model is trained only on the [Drinking Waste](https://www.kaggle.com/datasets/arkadiyhacks/drinking-waste-classification) dataset (CC0) to tell apart:
+
+| Class | Examples |
+|---|---|
+| PET bottle | water and soft drink bottles |
+| Glass bottle | glass drink bottles |
+| Aluminium can | soft drink and energy drink cans |
+| HDPE bottle | milk bottles, hard plastic bottles |
+
+```bash
+python scripts/prepare_data.py --mode bottles
+python scripts/train.py --data data/processed/bottles --out models/bottles
+python scripts/evaluate.py --model models/bottles --data data/processed/bottles
+python scripts/export_tflite.py --model models/bottles --data data/processed/bottles
+```
+
+The dataset's photos are mostly whole, clean items on plain backgrounds, so this demo is expected to struggle with crushed bottles, cluttered backgrounds and anything that is not a bottle or can. Those cases are what the Pakistani dataset in the full version is for.
 
 ## How it works
 
@@ -43,6 +63,7 @@ Each stage trains the new classifier layer first, then fine-tunes the last backb
 
 | Source | Used for | Notes |
 |---|---|---|
+| [Drinking Waste](https://www.kaggle.com/datasets/arkadiyhacks/drinking-waste-classification) | Bottle demo | PET, glass, aluminium can, HDPE; CC0 |
 | [Garbage Dataset](https://www.kaggle.com/datasets/sumn2u/garbage-classification-v2) | Stage A | 10 classes of household waste |
 | [TrashNet](https://www.kaggle.com/datasets/feyzazkefe/trashnet) | Stage A | 6 classes |
 | [RealWaste](https://archive.ics.uci.edu/dataset/908/realwaste) | Stage A | landfill photos, 9 material types |
@@ -52,7 +73,7 @@ Check each dataset's licence before redistributing images. Raw images are not st
 
 ## Run it
 
-Training is meant for a free GPU on Google Colab or Kaggle: open [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb). To run locally:
+Training is meant for a free GPU on Google Colab or Kaggle: open [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb). Part A trains the bottle demo, part B the full version. To run the full version locally:
 
 ```bash
 pip install -r requirements.txt
@@ -93,6 +114,7 @@ To be filled in once the Pakistani dataset is collected and the models are train
 ## Roadmap
 
 - [x] Training, evaluation and TFLite export pipeline
+- [ ] Bottle demo: train on Drinking Waste, test on real phone photos of bottles (whole and crushed)
 - [ ] Collect 100–200 photos per class of Pakistani trash
 - [ ] Train stage A and stage B, fill in the results table
 - [ ] Android app with live camera classification

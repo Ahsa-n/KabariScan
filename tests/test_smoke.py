@@ -47,3 +47,18 @@ def test_pipeline(tmp_path):
     metrics = json.loads((report / "metrics_tflite.json").read_text())
     assert metrics["test_images"] > 0 and 0 <= metrics["accuracy"] <= 1
     assert (report / "confusion_matrix_tflite.png").exists()
+
+
+def test_bottle_demo_prepare(tmp_path):
+    # folder names spelled differently from the config must still be found
+    raw = tmp_path / "raw"
+    for k, folder in enumerate(["pet", "GLASS", "AluCan", "hdpem"]):
+        d = raw / "public" / "drinking_waste" / folder
+        d.mkdir(parents=True)
+        for i in range(10):
+            Image.fromarray(np.full((40, 40, 3), 20 * k + i, np.uint8)).save(d / f"{i}.jpg")
+    out = tmp_path / "bottles"
+    run(SCRIPTS / "prepare_data.py", "--mode", "bottles", "--raw", raw, "--out", out)
+    for cid in ["pet_bottle", "glass_bottle", "aluminium_can", "hdpe_bottle"]:
+        n = sum(len(list((out / part / cid).glob("*.jpg"))) for part in ["train", "val", "test"])
+        assert n == 10, (cid, n)
